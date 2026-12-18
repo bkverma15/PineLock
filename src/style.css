@@ -185,3 +185,7 @@ body:has(dialog[open]){overflow:hidden}
  .filename{font-size:13px}
  #queue{max-height:171px}
 }
+#galleryGrid{display:grid;width:100%;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:14px;text-align:left}
+#galleryGrid figure{margin:0;min-width:0;border-radius:12px;overflow:hidden;border:1px solid var(--border);background:var(--soft)}
+#galleryGrid img,#galleryGrid video{width:100%;aspect-ratio:4/3;object-fit:contain;display:block;background:#10241f}
+#galleryGrid figcaption,#galleryGrid p{padding:10px;font-size:13px;overflow-wrap:anywhere}

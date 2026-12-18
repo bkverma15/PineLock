@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; font-src data:; style-src 'unsafe-inline'; script-src {{hashes}}; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; media-src blob:; font-src data:; style-src 'unsafe-inline'; script-src {{hashes}}; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="theme-color" content="#f7f7ef">
 <title>PineLock — Image &amp; video encryption</title>
 <link rel="icon" href="data:image/svg+xml;base64,{{icon}}">
@@ -73,6 +73,7 @@
         </div>
         <label id="savedBox" hidden><input id="saved" type="checkbox">I saved the password in a safe place.</label>
         <button id="go" class="primary" type="submit">{{i:lock}}Encrypt file</button>
+        <button id="view" class="outline" type="submit" hidden>{{i:eye}}Open gallery</button>
       </form>
     </div>
     <div id="processing" class="panel" hidden>
@@ -83,6 +84,11 @@
       <button id="choose" class="primary" hidden>{{i:folder}}Choose save location</button>
       <button id="cancel" class="outline">Cancel</button>
     </div>
+    <section id="gallery" class="panel" aria-labelledby="galleryTitle" hidden>
+      <h2 id="galleryTitle" tabindex="-1">Unlocked gallery</h2>
+      <button id="lockGallery" class="outline">{{i:lock}}Lock gallery</button>
+      <div id="galleryGrid"></div>
+    </section>
     <div id="done" class="panel" hidden>
       <div class="badge">{{i:check}}</div>
       <h2 id="outcome" tabindex="-1"></h2>
@@ -104,6 +110,7 @@
   <p>Select one or more images and videos. Use a unique password of at least 12 characters, or generate one and save it in a password manager. Save the encrypted <b>.pine</b> file. For multiple files, one password protects the whole selection. Download the ZIP containing a separate .pine copy of each file.</p>
   <h3>{{i:unlock}}Decrypt files</h3>
   <p>Choose <b>Decrypt</b>, select a PineLock ZIP or one or more .pine files, then enter their shared password. Group files with different passwords separately. Download the restored media. For multiple files, extract the downloaded ZIP to see them. Only open files from people you trust.</p>
+  <p>To view protected media without downloading a decrypted copy, choose <b>Open gallery</b> after entering the password. Lock the gallery when you’re done.</p>
   <h3>{{i:shield}}Keep a backup</h3>
   <p>PineLock cannot recover a lost password. Your original stays on your device. Test decryption before deleting anything. Downloads and backups may sync to cloud storage depending on your device settings.</p>
   <h3>{{i:info}}Privacy and limits</h3>
