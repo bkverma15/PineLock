@@ -192,3 +192,6 @@ body:has(dialog[open]){overflow:hidden}
 #folderActions{padding:0 12px 12px}
 #selection:not([hidden]) + #folderActions{padding-top:10px}
 #browse:has(~ #folderActions:not([hidden])){padding-bottom:12px}
+#destination{display:grid;justify-items:start;gap:8px;text-align:left;color:var(--sub);font-size:13px;overflow-wrap:anywhere}
+#destination > div{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+#clearDestination{color:var(--accent);padding:8px 0}

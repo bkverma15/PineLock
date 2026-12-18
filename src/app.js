@@ -18,6 +18,83 @@
   };
   const available = !!(window.crypto?.subtle && window.isSecureContext);
   const canStream = 'showSaveFilePicker' in window && window.top === window;
+  const canChooseDirectory = 'showDirectoryPicker' in window && window.top === window;
+  let destination = null;
+  const readWrite = {mode:'readwrite'};
+
+  async function folderPreference(action, value) {
+    const db = await new Promise((resolve, reject) => {
+      const request = indexedDB.open('pinelock-preferences', 1);
+      request.onupgradeneeded = () => request.result.createObjectStore('settings');
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    try {
+      return await new Promise((resolve, reject) => {
+        const transaction = db.transaction('settings', action === 'get' ? 'readonly' : 'readwrite');
+        const store = transaction.objectStore('settings');
+        const request = action === 'put' ? store.put(value, 'save-folder') : store[action]('save-folder');
+        transaction.oncomplete = () => resolve(request.result);
+        transaction.onabort = () => reject(transaction.error);
+      });
+    } finally {
+      db.close();
+    }
+  }
+
+  function showDestination(note = '') {
+    $('destinationLabel').textContent = (destination ? 'Save to: ' + destination.name : 'Save to browser downloads') + note;
+    $('clearDestination').hidden = !destination;
+  }
+
+  async function configureDestination(clear) {
+    $('setDestination').disabled = $('clearDestination').disabled = true;
+    try {
+      if (clear) {
+        await folderPreference('delete').catch(() => {});
+        destination = null;
+        showDestination();
+      } else {
+        destination = await window.showDirectoryPicker(readWrite);
+        try {
+          await folderPreference('put', destination);
+          showDestination();
+        } catch {
+          showDestination(' (this tab only)');
+        }
+      }
+    } catch (e) {
+      if (e.name !== 'AbortError') error('Could not access that folder. Choose a different folder.');
+    } finally {
+      $('setDestination').disabled = $('clearDestination').disabled = false;
+    }
+  }
+
+  if (canChooseDirectory) {
+    $('destination').hidden = false;
+    $('setDestination').disabled = true;
+    folderPreference('get').then(saved => {
+      destination = saved || null;
+      showDestination();
+    }).catch(() => {}).finally(() => { $('setDestination').disabled = false; });
+    $('setDestination').onclick = () => configureDestination(false);
+    $('clearDestination').onclick = () => configureDestination(true);
+  }
+
+  async function newOutput(folder, name) {
+    const dot = name.lastIndexOf('.');
+    let candidate = name;
+    for (;;) {
+      try {
+        await folder.getFileHandle(candidate);
+      } catch (e) {
+        if (e.name === 'NotFoundError') return folder.getFileHandle(candidate, {create:true});
+        if (e.name !== 'TypeMismatchError') throw e;
+      }
+      const suffix = Array.from(Pine.random(6), byte => byte.toString(16).padStart(2, '0')).join('');
+      candidate = name.slice(0, dot) + '-' + suffix + name.slice(dot);
+    }
+  }
   const memoryLimit = 256 * 1024 ** 2;
   const limitText = canStream
     ? 'Select up to 32 GB of media in total. Above 256 MB, choose a new location to save directly to disk.'
@@ -253,7 +330,7 @@
     $('progress').removeAttribute('value');
     $('cancel').disabled = false;
   }
-  function finish(task, blob) {
+  function finish(task, blob, savedFolder) {
     $('message').textContent = '';
     clearSecrets();
     clearFiles();
@@ -273,6 +350,7 @@
     else $('advice').textContent = (blob ? 'Download the ZIP. ' : 'ZIP saved to disk. ') +
       (encrypt ? 'Keep your password safe. You can decrypt this ZIP directly in PineLock or extract individual .pine files.'
                : 'Extract it to view your files. This ZIP contains unencrypted media.');
+    if (savedFolder) $('advice').textContent = 'Saved in ' + savedFolder + '. ' + $('advice').textContent.replace(/^(Saved to disk|ZIP saved to disk)\. /, '');
     page('done');
     $('outcome').focus();
   }
@@ -291,12 +369,14 @@
         'Couldn’t process this file. Check available space, file access and browser permissions, then try again.');
     }
   }
-  async function run(task, controller, handle) {
+  async function run(task, controller, handle, folder) {
     const {signal} = controller;
     busy(encrypt ? 'Encrypting…' : 'Decrypting…', 'Keep this page open.');
     const parts = [];
-    let stream;
+    let stream, committed = false;
     try {
+      if (folder) handle = await newOutput(folder, task.name);
+      signal.throwIfAborted();
       if (handle) stream = await handle.createWritable();
       signal.throwIfAborted();
       await task.run(data => {
@@ -310,11 +390,13 @@
         $('cancel').disabled = true;
         $('message').textContent = 'Saving your file…';
         await stream.close();
+        committed = true;
       }
       signal.throwIfAborted();
-      finish(task, stream ? null : new Blob(parts, {type:task.type}));
+      finish(handle ? {...task, name:handle.name} : task, stream ? null : new Blob(parts, {type:task.type}), folder?.name);
     } catch (e) {
-      if (stream) await stream.abort().catch(() => {});
+      if (stream && !committed) await stream.abort().catch(() => {});
+      if (folder && handle && !committed) await folder.removeEntry(handle.name).catch(() => {});
       fail(e, controller);
     }
   }
@@ -414,8 +496,13 @@
     reveal(false);
     const controller = job = new AbortController();
     if (viewing) return openGallery(controller);
+    const folder = destination;
     busy(encrypt ? 'Preparing encryption…' : 'Checking password…', 'Keep this page open.');
     try {
+      if (folder && await folder.requestPermission(readWrite) !== 'granted') {
+        throw new Pine.FileError('Allow access to the save folder, choose another folder, or select Use downloads.');
+      }
+      controller.signal.throwIfAborted();
       const task = files.length === 1
         ? await Pine.prepare(files[0], password.value, encrypt, controller.signal)
         : Batch.prepare(files.slice(), password.value, encrypt, controller.signal, i => {
@@ -423,7 +510,8 @@
             $('message').textContent = files[i].name;
           });
       controller.signal.throwIfAborted();
-      if (task.size > memoryLimit) {
+      if (folder) await run(task, controller, null, folder);
+      else if (task.size > memoryLimit) {
         if (!canStream) throw new Pine.FileError(limitText);
         pending = task;
         busy(task.count ? 'Save ZIP to disk' : 'Save a large file', 'Choose a new file to write directly to disk. Keep the suggested extension.', true);

@@ -74,6 +74,13 @@
           <div class="input">{{i:key}}<input id="confirm" type="password" placeholder="Repeat your password" autocomplete="new-password" autocapitalize="none" spellcheck="false" maxlength="512"></div>
         </div>
         <label id="savedBox" hidden><input id="saved" type="checkbox">I saved the password in a safe place.</label>
+        <div id="destination" hidden>
+          <span id="destinationLabel" role="status">Save to browser downloads</span>
+          <div>
+            <button id="setDestination" type="button" class="outline">{{i:folder}}Set save folder</button>
+            <button id="clearDestination" type="button" hidden>Use downloads</button>
+          </div>
+        </div>
         <button id="go" class="primary" type="submit">{{i:lock}}Encrypt file</button>
         <button id="view" class="outline" type="submit" hidden>{{i:eye}}Open gallery</button>
       </form>
@@ -118,6 +125,7 @@
   <h3>{{i:info}}Privacy and limits</h3>
   <p>PineLock uses your browser’s Web Crypto API with PBKDF2-SHA-256 and AES-256-GCM. The content and filename are encrypted locally. File size remains visible. No files or passwords are uploaded by the app.</p>
   <p id="limits"></p>
+  <p>On browsers with folder access, choose Set save folder to save results there automatically. Use downloads to return to your browser’s download location.</p>
   <p>On iPhone, look in Files → Downloads, or use Share → Save to Files. Keep this page open until you save the result.</p>
 </dialog>
 <script>{{crypto}}</script>

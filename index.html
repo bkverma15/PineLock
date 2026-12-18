@@ -6,7 +6,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src blob:; font-src data:; style-src 'unsafe-inline'; worker-src 'self'; manifest-src 'self'; script-src 'sha256-pRBrfoBS02c7yaWC0Bzh3n/19gnOdIP8SNQ3dTL9zB0=' 'sha256-nxJUGTzp4+EC4rkGvGWdug5feSkRNSX/mBIj3d28tSI=' 'sha256-0dlbfr8DtiUL8MfKC1s7GjxZx3YghYUdGldVc7BVqLA=' 'sha256-kGnRcHfGdUJW1JKAfaIEecgK+EyP6lRXXueTWZaIItc=' 'sha256-AS6jyFn1zTa/61SuOosAYvruUI1ucoTg17CvTAXlPug='; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src blob:; font-src data:; style-src 'unsafe-inline'; worker-src 'self'; manifest-src 'self'; script-src 'sha256-pRBrfoBS02c7yaWC0Bzh3n/19gnOdIP8SNQ3dTL9zB0=' 'sha256-nxJUGTzp4+EC4rkGvGWdug5feSkRNSX/mBIj3d28tSI=' 'sha256-0dlbfr8DtiUL8MfKC1s7GjxZx3YghYUdGldVc7BVqLA=' 'sha256-SQs9qqUrM0upd/2Dc3z1KF7Aqd5lFqm7Q6xppndCQAg=' 'sha256-AS6jyFn1zTa/61SuOosAYvruUI1ucoTg17CvTAXlPug='; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="theme-color" content="#f7f7ef">
 <title>PineLock — Image &amp; video encryption</title>
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzgiIGhlaWdodD0iNDIiIHZpZXdCb3g9IjAgMCAzOCA0MiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiBhcmlhLWhpZGRlbj0idHJ1ZSI+CjxwYXRoIGQ9Ik0xOCAxLjVhMiAyIDAgMCAxIDIgMEMyNSA0LjQgMzAuNCA2LjMgMzUuOCA3LjZjLjguMiAxLjIuOCAxLjIgMS42djkuNkMzNyAyOS43IDI5LjMgMzYuNyAxOSA0MSA4LjcgMzYuNyAxIDI5LjcgMSAxOC44VjkuMmMwLS44LjQtMS40IDEuMi0xLjZDNy42IDYuMyAxMyA0LjQgMTggMS41WiIgZmlsbD0iIzE2NTMzRiIvPgo8cGF0aCBkPSJNMTkgMS4zYzUuMSAyLjkgMTEgNSAxNi44IDYuMy44LjIgMS4yLjggMS4yIDEuNnY5LjZDMzcgMjkuNyAyOS4zIDM2LjcgMTkgNDFaIiBmaWxsPSIjMjg3MjVBIi8+CjxwYXRoIGQ9Im0xOSA3LTcgMTBoM2wtNS41IDdIMTNsLTUgNmg5djVoNHYtNWg5bC01LTZoMy41TDIzIDE3aDNaIiBmaWxsPSIjRjRGOEVDIi8+Cjwvc3ZnPgo=">
@@ -204,6 +204,9 @@ body:has(dialog[open]){overflow:hidden}
 #folderActions{padding:0 12px 12px}
 #selection:not([hidden]) + #folderActions{padding-top:10px}
 #browse:has(~ #folderActions:not([hidden])){padding-bottom:12px}
+#destination{display:grid;justify-items:start;gap:8px;text-align:left;color:var(--sub);font-size:13px;overflow-wrap:anywhere}
+#destination > div{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+#clearDestination{color:var(--accent);padding:8px 0}
 </style>
 </head>
 <body>
@@ -315,6 +318,13 @@ PineLock</div>
           <div class="input"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M14 14a6 6 0 1 0-4-4l-7.5 7.5v4H7V19h3v-2h1Z"/><circle cx="16" cy="8" r=".7"/></svg><input id="confirm" type="password" placeholder="Repeat your password" autocomplete="new-password" autocapitalize="none" spellcheck="false" maxlength="512"></div>
         </div>
         <label id="savedBox" hidden><input id="saved" type="checkbox">I saved the password in a safe place.</label>
+        <div id="destination" hidden>
+          <span id="destinationLabel" role="status">Save to browser downloads</span>
+          <div>
+            <button id="setDestination" type="button" class="outline"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M2 18V6a2 2 0 0 1 2-2h5l2.5 3H18a2 2 0 0 1 2 2v1M2 18l2.3-6.6A2 2 0 0 1 6.2 10H21a1.3 1.3 0 0 1 1.2 1.7l-2.4 7A2 2 0 0 1 18 20H4a2 2 0 0 1-2-2Z"/></svg>Set save folder</button>
+            <button id="clearDestination" type="button" hidden>Use downloads</button>
+          </div>
+        </div>
         <button id="go" class="primary" type="submit"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><rect x="4.5" y="10" width="15" height="11.5" rx="2.5"/><path d="M7.5 10V7a4.5 4.5 0 0 1 9 0v3M12 15v2"/></svg>Encrypt file</button>
         <button id="view" class="outline" type="submit" hidden><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M2 12q10-15 20 0Q12 27 2 12Z"/><circle cx="12" cy="12" r="3.1"/></svg>Open gallery</button>
       </form>
@@ -359,6 +369,7 @@ PineLock</div>
   <h3><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5m0-8v-.1"/></svg>Privacy and limits</h3>
   <p>PineLock uses your browser’s Web Crypto API with PBKDF2-SHA-256 and AES-256-GCM. The content and filename are encrypted locally. File size remains visible. No files or passwords are uploaded by the app.</p>
   <p id="limits"></p>
+  <p>On browsers with folder access, choose Set save folder to save results there automatically. Use downloads to return to your browser’s download location.</p>
   <p>On iPhone, look in Files → Downloads, or use Share → Save to Files. Keep this page open until you save the result.</p>
 </dialog>
 <script>// PineLock format v1. All binary sizes are in bytes.
@@ -606,6 +617,83 @@ const Batch = (() => {
   };
   const available = !!(window.crypto?.subtle && window.isSecureContext);
   const canStream = 'showSaveFilePicker' in window && window.top === window;
+  const canChooseDirectory = 'showDirectoryPicker' in window && window.top === window;
+  let destination = null;
+  const readWrite = {mode:'readwrite'};
+
+  async function folderPreference(action, value) {
+    const db = await new Promise((resolve, reject) => {
+      const request = indexedDB.open('pinelock-preferences', 1);
+      request.onupgradeneeded = () => request.result.createObjectStore('settings');
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    try {
+      return await new Promise((resolve, reject) => {
+        const transaction = db.transaction('settings', action === 'get' ? 'readonly' : 'readwrite');
+        const store = transaction.objectStore('settings');
+        const request = action === 'put' ? store.put(value, 'save-folder') : store[action]('save-folder');
+        transaction.oncomplete = () => resolve(request.result);
+        transaction.onabort = () => reject(transaction.error);
+      });
+    } finally {
+      db.close();
+    }
+  }
+
+  function showDestination(note = '') {
+    $('destinationLabel').textContent = (destination ? 'Save to: ' + destination.name : 'Save to browser downloads') + note;
+    $('clearDestination').hidden = !destination;
+  }
+
+  async function configureDestination(clear) {
+    $('setDestination').disabled = $('clearDestination').disabled = true;
+    try {
+      if (clear) {
+        await folderPreference('delete').catch(() => {});
+        destination = null;
+        showDestination();
+      } else {
+        destination = await window.showDirectoryPicker(readWrite);
+        try {
+          await folderPreference('put', destination);
+          showDestination();
+        } catch {
+          showDestination(' (this tab only)');
+        }
+      }
+    } catch (e) {
+      if (e.name !== 'AbortError') error('Could not access that folder. Choose a different folder.');
+    } finally {
+      $('setDestination').disabled = $('clearDestination').disabled = false;
+    }
+  }
+
+  if (canChooseDirectory) {
+    $('destination').hidden = false;
+    $('setDestination').disabled = true;
+    folderPreference('get').then(saved => {
+      destination = saved || null;
+      showDestination();
+    }).catch(() => {}).finally(() => { $('setDestination').disabled = false; });
+    $('setDestination').onclick = () => configureDestination(false);
+    $('clearDestination').onclick = () => configureDestination(true);
+  }
+
+  async function newOutput(folder, name) {
+    const dot = name.lastIndexOf('.');
+    let candidate = name;
+    for (;;) {
+      try {
+        await folder.getFileHandle(candidate);
+      } catch (e) {
+        if (e.name === 'NotFoundError') return folder.getFileHandle(candidate, {create:true});
+        if (e.name !== 'TypeMismatchError') throw e;
+      }
+      const suffix = Array.from(Pine.random(6), byte => byte.toString(16).padStart(2, '0')).join('');
+      candidate = name.slice(0, dot) + '-' + suffix + name.slice(dot);
+    }
+  }
   const memoryLimit = 256 * 1024 ** 2;
   const limitText = canStream
     ? 'Select up to 32 GB of media in total. Above 256 MB, choose a new location to save directly to disk.'
@@ -841,7 +929,7 @@ const Batch = (() => {
     $('progress').removeAttribute('value');
     $('cancel').disabled = false;
   }
-  function finish(task, blob) {
+  function finish(task, blob, savedFolder) {
     $('message').textContent = '';
     clearSecrets();
     clearFiles();
@@ -861,6 +949,7 @@ const Batch = (() => {
     else $('advice').textContent = (blob ? 'Download the ZIP. ' : 'ZIP saved to disk. ') +
       (encrypt ? 'Keep your password safe. You can decrypt this ZIP directly in PineLock or extract individual .pine files.'
                : 'Extract it to view your files. This ZIP contains unencrypted media.');
+    if (savedFolder) $('advice').textContent = 'Saved in ' + savedFolder + '. ' + $('advice').textContent.replace(/^(Saved to disk|ZIP saved to disk)\. /, '');
     page('done');
     $('outcome').focus();
   }
@@ -879,12 +968,14 @@ const Batch = (() => {
         'Couldn’t process this file. Check available space, file access and browser permissions, then try again.');
     }
   }
-  async function run(task, controller, handle) {
+  async function run(task, controller, handle, folder) {
     const {signal} = controller;
     busy(encrypt ? 'Encrypting…' : 'Decrypting…', 'Keep this page open.');
     const parts = [];
-    let stream;
+    let stream, committed = false;
     try {
+      if (folder) handle = await newOutput(folder, task.name);
+      signal.throwIfAborted();
       if (handle) stream = await handle.createWritable();
       signal.throwIfAborted();
       await task.run(data => {
@@ -898,11 +989,13 @@ const Batch = (() => {
         $('cancel').disabled = true;
         $('message').textContent = 'Saving your file…';
         await stream.close();
+        committed = true;
       }
       signal.throwIfAborted();
-      finish(task, stream ? null : new Blob(parts, {type:task.type}));
+      finish(handle ? {...task, name:handle.name} : task, stream ? null : new Blob(parts, {type:task.type}), folder?.name);
     } catch (e) {
-      if (stream) await stream.abort().catch(() => {});
+      if (stream && !committed) await stream.abort().catch(() => {});
+      if (folder && handle && !committed) await folder.removeEntry(handle.name).catch(() => {});
       fail(e, controller);
     }
   }
@@ -1002,8 +1095,13 @@ const Batch = (() => {
     reveal(false);
     const controller = job = new AbortController();
     if (viewing) return openGallery(controller);
+    const folder = destination;
     busy(encrypt ? 'Preparing encryption…' : 'Checking password…', 'Keep this page open.');
     try {
+      if (folder && await folder.requestPermission(readWrite) !== 'granted') {
+        throw new Pine.FileError('Allow access to the save folder, choose another folder, or select Use downloads.');
+      }
+      controller.signal.throwIfAborted();
       const task = files.length === 1
         ? await Pine.prepare(files[0], password.value, encrypt, controller.signal)
         : Batch.prepare(files.slice(), password.value, encrypt, controller.signal, i => {
@@ -1011,7 +1109,8 @@ const Batch = (() => {
             $('message').textContent = files[i].name;
           });
       controller.signal.throwIfAborted();
-      if (task.size > memoryLimit) {
+      if (folder) await run(task, controller, null, folder);
+      else if (task.size > memoryLimit) {
         if (!canStream) throw new Pine.FileError(limitText);
         pending = task;
         busy(task.count ? 'Save ZIP to disk' : 'Save a large file', 'Choose a new file to write directly to disk. Keep the suggested extension.', true);
