@@ -1,0 +1,40 @@
+<svg class="art" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 202 110" fill="none" aria-hidden="true">
+<defs>
+ <linearGradient id="frame" x2=".27" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#eaf0e7"/></linearGradient>
+ <linearGradient id="sky" x2=".12" y2="1"><stop stop-color="#b4d8cd"/><stop offset=".62" stop-color="#fff3d6"/></linearGradient>
+ <linearGradient id="hill" x2=".45" y2=".9"><stop stop-color="#42816a"/><stop offset="1" stop-color="#1d5546"/></linearGradient>
+ <linearGradient id="film" x2=".8" y2="1"><stop stop-color="#498973"/><stop offset=".44" stop-color="#26634f"/><stop offset="1" stop-color="#144437"/></linearGradient>
+ <linearGradient id="movie" x2=".3" y2="1"><stop stop-color="#75b197"/><stop offset="1" stop-color="#40846a"/></linearGradient>
+ <filter id="shadow" x="-40%" y="-40%" width="180%" height="200%" color-interpolation-filters="sRGB">
+   <feDropShadow dx=".5" dy="5" stdDeviation="4" flood-color="#153827" flood-opacity=".19"/>
+   <feDropShadow dx="0" dy="1" stdDeviation=".7" flood-color="#153827" flood-opacity=".19"/>
+ </filter>
+ <clipPath id="photo"><rect x="5" y="5" width="75" height="62" rx="5"/></clipPath>
+ <path id="pine" d="M0 0l-5 11h2l-5 9h3l-6 10h22L5 20h3l-5-9h2Z" fill="#184f43"/>
+ <path id="shine" d="M0-8Q1-1 7 0Q1 1 0 8Q-1 1-7 0Q-1-1 0-8"/>
+ <path id="holes" d="M0 0h54" stroke="#dbe9d6" stroke-width="4.7" stroke-dasharray="5.6 4" />
+</defs>
+<g fill="#dfaa57"><use href="#shine" transform="translate(28 39) scale(.84)"/><use href="#shine" transform="translate(165 21) scale(.8)"/><circle cx="177" cy="31" r="2"/></g>
+<g fill="#6ba489"><use href="#shine" transform="translate(176 74) scale(.72)"/><circle cx="25" cy="66" r="2.1"/><circle cx="140" cy="11" r="2"/></g>
+<g transform="translate(36 20) rotate(-12)" filter="url(#shadow)">
+ <rect y="1" width="85" height="73" rx="9" fill="#cbd7d1"/>
+ <rect width="85" height="73" rx="9" fill="url(#frame)" stroke="white"/>
+ <g clip-path="url(#photo)">
+  <path fill="url(#sky)" d="M0 0h85v69H0z"/>
+  <circle cx="28" cy="23" r="8" fill="#ffb45b"/>
+  <path d="M0 44L18 33q3-2 6 0l7 5 19-15q3-3 6 0l33 26v30H0Z" fill="#8bb89b"/>
+  <path d="M0 54l20-13q5-4 11-1l11 5 26-15 21 15v30H0Z" fill="#599677"/>
+  <path d="M0 40q13-1 37 13t52 6v20H0Z" fill="url(#hill)"/>
+  <path d="M0 73q43-15 51-22t39-10v32" fill="#194d3e"/>
+  <use href="#pine" transform="translate(16 35) scale(.5 .85)"/><use href="#pine" transform="translate(25 43) scale(.4 .62)"/>
+ </g>
+</g>
+<g transform="translate(98 25) rotate(11)" filter="url(#shadow)">
+ <rect y="2" width="71" height="63" rx="9" fill="#153e33"/>
+ <rect width="71" height="63" rx="9" fill="url(#film)" stroke="#3e7a60" stroke-width=".65"/>
+ <rect x="5" y="11" width="61" height="41" rx="4" fill="url(#movie)"/>
+ <use href="#holes" x="9" y="6"/><use href="#holes" x="9" y="57"/>
+ <path d="M28 22q0-4 4-2l17 10q3 2 0 4L32 44q-4 2-4-2Z" fill="#204c3f" opacity=".48" transform="translate(0 1.5)"/>
+ <path d="M28 22q0-4 4-2l17 10q3 2 0 4L32 44q-4 2-4-2Z" fill="#fffdf2"/>
+</g>
+</svg>

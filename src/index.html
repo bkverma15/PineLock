@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; font-src data:; style-src 'unsafe-inline'; script-src {{hashes}}; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="theme-color" content="#f7f7ef">
+<title>PineLock — Image &amp; video encryption</title>
+<link rel="icon" href="data:image/svg+xml;base64,{{icon}}">
+<style>{{css}}</style>
+</head>
+<body>
+<div class="scenery" aria-hidden="true"></div>
+<header>
+  <div class="brand">{{logo}}PineLock</div>
+  <nav aria-label="Tools">
+    <button id="help">{{i:help}}How it works</button>
+    <span></span>
+    <button id="theme" aria-label="Switch to dark mode">{{i:moon}}</button>
+  </nav>
+</header>
+<main>
+  <h1>Protect your media</h1>
+  <p class="intro">Encrypt and decrypt images and videos on your device.</p>
+  <section class="card" aria-label="File protection">
+    <div id="editor">
+      <div class="modes" role="group" aria-label="Choose an action">
+        <button id="encrypt" aria-pressed="true">{{i:lock}}Encrypt</button>
+        <button id="decrypt" aria-pressed="false">{{i:unlock}}Decrypt</button>
+      </div>
+      <form id="form" novalidate autocomplete="off">
+        <input type="file" id="picker" multiple accept="image/*,video/*" hidden>
+        <div id="drop">
+          <button id="browse" type="button">
+            {{art}}
+            <strong id="prompt">Drag &amp; drop images or videos</strong>
+            <span class="outline">{{i:folder}}Browse files</span>
+          </button>
+          <div id="selection" hidden>
+            <div class="summary">
+              <span id="queueCount" role="status"></span>
+              <button type="button" id="add">{{i:folder}}Add files</button>
+              <button type="button" id="clear">Clear all</button>
+            </div>
+            <div id="queue" role="list" aria-label="Selected files"></div>
+            <p id="batchNote"></p>
+          </div>
+          <template id="row">
+            <div class="fileRow" role="listitem">
+            <span class="kind">{{i:file}}</span>
+            <div class="details"><strong class="filename" dir="auto"></strong><span class="filesize"></span></div>
+            <button class="remove" type="button" aria-label="Remove file">{{i:x}}</button>
+            </div>
+          </template>
+        </div>
+        <div class="field">
+          <div class="labelrow">
+            <label for="password">Password</label>
+            <button type="button" id="generate">{{i:sparkle}}Generate</button>
+          </div>
+          <div class="input">
+            {{i:key}}
+            <input id="password" type="password" placeholder="Enter a password" autocomplete="new-password" autocapitalize="none" spellcheck="false" maxlength="512" aria-describedby="hint">
+            <button id="copy" type="button" aria-label="Copy password" hidden>{{i:copy}}</button>
+            <button id="eye" type="button" aria-label="Show password">{{i:eye}}</button>
+          </div>
+          <div id="hint" hidden></div>
+        </div>
+        <div id="confirmBox" class="field" hidden>
+          <label for="confirm">Confirm password</label>
+          <div class="input">{{i:key}}<input id="confirm" type="password" placeholder="Repeat your password" autocomplete="new-password" autocapitalize="none" spellcheck="false" maxlength="512"></div>
+        </div>
+        <label id="savedBox" hidden><input id="saved" type="checkbox">I saved the password in a safe place.</label>
+        <button id="go" class="primary" type="submit">{{i:lock}}Encrypt file</button>
+      </form>
+    </div>
+    <div id="processing" class="panel" hidden>
+      <div class="badge">{{i:shield}}</div>
+      <h2 id="state" role="status"></h2>
+      <p id="message"></p>
+      <progress id="progress" aria-label="File progress" max="1"></progress>
+      <button id="choose" class="primary" hidden>{{i:folder}}Choose save location</button>
+      <button id="cancel" class="outline">Cancel</button>
+    </div>
+    <div id="done" class="panel" hidden>
+      <div class="badge">{{i:check}}</div>
+      <h2 id="outcome" tabindex="-1"></h2>
+      <strong id="resultName" dir="auto"></strong>
+      <p id="advice"></p>
+      <a class="primary" id="download" download>{{i:download}}Download file</a>
+      <button id="again" class="outline">{{i:again}}Start over</button>
+    </div>
+    <p id="error" role="alert" hidden></p>
+    <footer>{{i:shield}}AES-256-GCM <span>•</span> {{i:cloud}}No uploads</footer>
+  </section>
+  <noscript>PineLock requires JavaScript and a browser with Web Crypto.</noscript>
+</main>
+
+<dialog id="guide" aria-labelledby="guideTitle">
+  <button id="close" aria-label="Close help">{{i:x}}</button>
+  <h2 id="guideTitle">How it works</h2>
+  <h3>{{i:lock}}Encrypt files</h3>
+  <p>Select one or more images and videos. Use a unique password of at least 12 characters, or generate one and save it in a password manager. Save the encrypted <b>.pine</b> file. For multiple files, one password protects the whole selection. Download the ZIP containing a separate .pine copy of each file.</p>
+  <h3>{{i:unlock}}Decrypt files</h3>
+  <p>Choose <b>Decrypt</b>, select a PineLock ZIP or one or more .pine files, then enter their shared password. Group files with different passwords separately. Download the restored media. For multiple files, extract the downloaded ZIP to see them. Only open files from people you trust.</p>
+  <h3>{{i:shield}}Keep a backup</h3>
+  <p>PineLock cannot recover a lost password. Your original stays on your device. Test decryption before deleting anything. Downloads and backups may sync to cloud storage depending on your device settings.</p>
+  <h3>{{i:info}}Privacy and limits</h3>
+  <p>PineLock uses your browser’s Web Crypto API with PBKDF2-SHA-256 and AES-256-GCM. The content and filename are encrypted locally. File size remains visible. No files or passwords are uploaded by the app.</p>
+  <p id="limits"></p>
+  <p>On iPhone, look in Files → Downloads, or use Share → Save to Files. Keep this page open until you save the result.</p>
+</dialog>
+<script>{{crypto}}</script>
+<script>{{zip}}</script>
+<script>{{batch}}</script>
+<script>{{app}}</script>
+</body>
+</html>
