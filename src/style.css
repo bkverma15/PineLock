@@ -189,3 +189,6 @@ body:has(dialog[open]){overflow:hidden}
 #galleryGrid figure{margin:0;min-width:0;border-radius:12px;overflow:hidden;border:1px solid var(--border);background:var(--soft)}
 #galleryGrid img,#galleryGrid video{width:100%;aspect-ratio:4/3;object-fit:contain;display:block;background:#10241f}
 #galleryGrid figcaption,#galleryGrid p{padding:10px;font-size:13px;overflow-wrap:anywhere}
+#folderActions{padding:0 12px 12px}
+#selection:not([hidden]) + #folderActions{padding-top:10px}
+#browse:has(~ #folderActions:not([hidden])){padding-bottom:12px}

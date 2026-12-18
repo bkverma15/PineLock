@@ -2,6 +2,20 @@
   'use strict';
   const $ = id => document.getElementById(id);
   const password = $('password'), repeat = $('confirm'), picker = $('picker');
+  const folderPicker = $('folderPicker');
+  $('folderActions').hidden = !('webkitdirectory' in folderPicker);
+  $('folder').onclick = () => folderPicker.click();
+  folderPicker.onchange = () => {
+    const selected = Array.from(folderPicker.files);
+    folderPicker.value = '';
+    if (!selected.length) return;
+    const compatible = selected.filter(f => encrypt ? Pine.typeFor(f.name) : /\.(pine|zip)$/i.test(f.name));
+    if (!compatible.length) {
+      error(encrypt ? 'This folder has no supported images or videos.' : 'This folder has no .pine files or ZIPs.');
+      return;
+    }
+    select(compatible);
+  };
   const available = !!(window.crypto?.subtle && window.isSecureContext);
   const canStream = 'showSaveFilePicker' in window && window.top === window;
   const memoryLimit = 256 * 1024 ** 2;
@@ -73,7 +87,8 @@
     files.forEach((file, i) => {
       const row = $('row').content.firstElementChild.cloneNode(true);
       const name = row.querySelector('.filename'), remove = row.querySelector('.remove');
-      name.textContent = name.title = file.name;
+      name.textContent = file.name;
+      name.title = file.webkitRelativePath || file.name;
       if (!encrypt) row.querySelector('.kind').innerHTML = '{{i:lock}}';
       row.querySelector('.filesize').textContent = format(file.size);
       remove.setAttribute('aria-label', 'Remove ' + file.name);
@@ -90,7 +105,7 @@
   function checking(active) {
     $('drop').setAttribute('aria-busy', String(active));
     $('view').disabled = $('go').disabled = active || !available;
-    $('add').disabled = $('clear').disabled = $('browse').disabled = active;
+    $('folder').disabled = $('add').disabled = $('clear').disabled = $('browse').disabled = active;
     for (const button of $('queue').querySelectorAll('button')) button.disabled = active;
   }
   function clearFiles() {

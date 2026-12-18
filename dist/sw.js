@@ -1,4 +1,4 @@
-const cacheName = 'pinelock-app-6e176f62968533cb';
+const cacheName = 'pinelock-app-78da56777ea2a68b';
 const assets = ['./', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png']
   .map(path => new URL(path, self.registration.scope).href);
 self.addEventListener('install', event => {

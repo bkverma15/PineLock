@@ -31,6 +31,7 @@
       </div>
       <form id="form" novalidate autocomplete="off">
         <input type="file" id="picker" multiple accept="image/*,video/*" hidden>
+        <input type="file" id="folderPicker" webkitdirectory multiple hidden>
         <div id="drop">
           <button id="browse" type="button">
             {{art}}
@@ -46,6 +47,7 @@
             <div id="queue" role="list" aria-label="Selected files"></div>
             <p id="batchNote"></p>
           </div>
+          <div id="folderActions" hidden><button type="button" id="folder" class="outline">{{i:folder}}Select folder</button></div>
           <template id="row">
             <div class="fileRow" role="listitem">
             <span class="kind">{{i:file}}</span>

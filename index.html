@@ -6,7 +6,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src blob:; font-src data:; style-src 'unsafe-inline'; worker-src 'self'; manifest-src 'self'; script-src 'sha256-pRBrfoBS02c7yaWC0Bzh3n/19gnOdIP8SNQ3dTL9zB0=' 'sha256-nxJUGTzp4+EC4rkGvGWdug5feSkRNSX/mBIj3d28tSI=' 'sha256-0dlbfr8DtiUL8MfKC1s7GjxZx3YghYUdGldVc7BVqLA=' 'sha256-4IBJWmtJm7mMqdo50AZmynbZEO8Aau1b7rFhRJQbHww=' 'sha256-AS6jyFn1zTa/61SuOosAYvruUI1ucoTg17CvTAXlPug='; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src blob:; font-src data:; style-src 'unsafe-inline'; worker-src 'self'; manifest-src 'self'; script-src 'sha256-pRBrfoBS02c7yaWC0Bzh3n/19gnOdIP8SNQ3dTL9zB0=' 'sha256-nxJUGTzp4+EC4rkGvGWdug5feSkRNSX/mBIj3d28tSI=' 'sha256-0dlbfr8DtiUL8MfKC1s7GjxZx3YghYUdGldVc7BVqLA=' 'sha256-kGnRcHfGdUJW1JKAfaIEecgK+EyP6lRXXueTWZaIItc=' 'sha256-AS6jyFn1zTa/61SuOosAYvruUI1ucoTg17CvTAXlPug='; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="theme-color" content="#f7f7ef">
 <title>PineLock — Image &amp; video encryption</title>
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzgiIGhlaWdodD0iNDIiIHZpZXdCb3g9IjAgMCAzOCA0MiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiBhcmlhLWhpZGRlbj0idHJ1ZSI+CjxwYXRoIGQ9Ik0xOCAxLjVhMiAyIDAgMCAxIDIgMEMyNSA0LjQgMzAuNCA2LjMgMzUuOCA3LjZjLjguMiAxLjIuOCAxLjIgMS42djkuNkMzNyAyOS43IDI5LjMgMzYuNyAxOSA0MSA4LjcgMzYuNyAxIDI5LjcgMSAxOC44VjkuMmMwLS44LjQtMS40IDEuMi0xLjZDNy42IDYuMyAxMyA0LjQgMTggMS41WiIgZmlsbD0iIzE2NTMzRiIvPgo8cGF0aCBkPSJNMTkgMS4zYzUuMSAyLjkgMTEgNSAxNi44IDYuMy44LjIgMS4yLjggMS4yIDEuNnY5LjZDMzcgMjkuNyAyOS4zIDM2LjcgMTkgNDFaIiBmaWxsPSIjMjg3MjVBIi8+CjxwYXRoIGQ9Im0xOSA3LTcgMTBoM2wtNS41IDdIMTNsLTUgNmg5djVoNHYtNWg5bC01LTZoMy41TDIzIDE3aDNaIiBmaWxsPSIjRjRGOEVDIi8+Cjwvc3ZnPgo=">
@@ -201,6 +201,9 @@ body:has(dialog[open]){overflow:hidden}
 #galleryGrid figure{margin:0;min-width:0;border-radius:12px;overflow:hidden;border:1px solid var(--border);background:var(--soft)}
 #galleryGrid img,#galleryGrid video{width:100%;aspect-ratio:4/3;object-fit:contain;display:block;background:#10241f}
 #galleryGrid figcaption,#galleryGrid p{padding:10px;font-size:13px;overflow-wrap:anywhere}
+#folderActions{padding:0 12px 12px}
+#selection:not([hidden]) + #folderActions{padding-top:10px}
+#browse:has(~ #folderActions:not([hidden])){padding-bottom:12px}
 </style>
 </head>
 <body>
@@ -229,6 +232,7 @@ PineLock</div>
       </div>
       <form id="form" novalidate autocomplete="off">
         <input type="file" id="picker" multiple accept="image/*,video/*" hidden>
+        <input type="file" id="folderPicker" webkitdirectory multiple hidden>
         <div id="drop">
           <button id="browse" type="button">
             <svg class="art" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 202 110" fill="none" aria-hidden="true">
@@ -284,6 +288,7 @@ PineLock</div>
             <div id="queue" role="list" aria-label="Selected files"></div>
             <p id="batchNote"></p>
           </div>
+          <div id="folderActions" hidden><button type="button" id="folder" class="outline"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M2 18V6a2 2 0 0 1 2-2h5l2.5 3H18a2 2 0 0 1 2 2v1M2 18l2.3-6.6A2 2 0 0 1 6.2 10H21a1.3 1.3 0 0 1 1.2 1.7l-2.4 7A2 2 0 0 1 18 20H4a2 2 0 0 1-2-2Z"/></svg>Select folder</button></div>
           <template id="row">
             <div class="fileRow" role="listitem">
             <span class="kind"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M5 4a2 2 0 0 1 2-2h7l5 5v13a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2ZM14 2v6h5M9 13h6m-6 4h4"/></svg></span>
@@ -585,6 +590,20 @@ const Batch = (() => {
   'use strict';
   const $ = id => document.getElementById(id);
   const password = $('password'), repeat = $('confirm'), picker = $('picker');
+  const folderPicker = $('folderPicker');
+  $('folderActions').hidden = !('webkitdirectory' in folderPicker);
+  $('folder').onclick = () => folderPicker.click();
+  folderPicker.onchange = () => {
+    const selected = Array.from(folderPicker.files);
+    folderPicker.value = '';
+    if (!selected.length) return;
+    const compatible = selected.filter(f => encrypt ? Pine.typeFor(f.name) : /\.(pine|zip)$/i.test(f.name));
+    if (!compatible.length) {
+      error(encrypt ? 'This folder has no supported images or videos.' : 'This folder has no .pine files or ZIPs.');
+      return;
+    }
+    select(compatible);
+  };
   const available = !!(window.crypto?.subtle && window.isSecureContext);
   const canStream = 'showSaveFilePicker' in window && window.top === window;
   const memoryLimit = 256 * 1024 ** 2;
@@ -656,7 +675,8 @@ const Batch = (() => {
     files.forEach((file, i) => {
       const row = $('row').content.firstElementChild.cloneNode(true);
       const name = row.querySelector('.filename'), remove = row.querySelector('.remove');
-      name.textContent = name.title = file.name;
+      name.textContent = file.name;
+      name.title = file.webkitRelativePath || file.name;
       if (!encrypt) row.querySelector('.kind').innerHTML = '<svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><rect x="4.5" y="10" width="15" height="11.5" rx="2.5"/><path d="M7.5 10V7a4.5 4.5 0 0 1 9 0v3M12 15v2"/></svg>';
       row.querySelector('.filesize').textContent = format(file.size);
       remove.setAttribute('aria-label', 'Remove ' + file.name);
@@ -673,7 +693,7 @@ const Batch = (() => {
   function checking(active) {
     $('drop').setAttribute('aria-busy', String(active));
     $('view').disabled = $('go').disabled = active || !available;
-    $('add').disabled = $('clear').disabled = $('browse').disabled = active;
+    $('folder').disabled = $('add').disabled = $('clear').disabled = $('browse').disabled = active;
     for (const button of $('queue').querySelectorAll('button')) button.disabled = active;
   }
   function clearFiles() {
