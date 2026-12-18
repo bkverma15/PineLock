@@ -195,3 +195,21 @@ body:has(dialog[open]){overflow:hidden}
 #destination{display:grid;justify-items:start;gap:8px;text-align:left;color:var(--sub);font-size:13px;overflow-wrap:anywhere}
 #destination > div{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
 #clearDestination{color:var(--accent);padding:8px 0}
+.modes button{min-width:0}
+.mediaTile{position:relative;display:block;width:100%;text-align:left;overflow:hidden;border-radius:0}
+.mediaTile > span:not(.playMark){display:block;padding:10px;font-size:13px;overflow-wrap:anywhere}
+.playMark{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);display:grid;place-items:center;width:44px;height:44px;background:#10241fe0;color:white;border-radius:50%}
+#viewer{width:100%;max-width:none;height:100%;height:100dvh;max-height:none;margin:0;border:0;border-radius:0;background:#10241f;color:#f2faf3;padding:16px;overflow:auto}
+#viewer[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:12px}
+.viewerBar,.viewerNav{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.viewerBar span{overflow-wrap:anywhere}
+#closeViewer{flex:none;width:44px;height:44px;background:#ffffff18}
+#viewerMedia{display:grid;place-items:center;min-height:0}
+#viewerMedia img,#viewerMedia video{max-width:100%;max-height:100%;object-fit:contain;min-height:0}
+#viewerMedia img{touch-action:pan-y pinch-zoom}
+#destination{border:1px solid var(--border);border-radius:12px;background:var(--drop);padding:10px 12px;grid-template-columns:1fr auto;align-items:center}
+@media(max-width:420px){
+ .modes button{font-size:13px;gap:4px}
+ .modes .icon{width:15px}
+ #destination{grid-template-columns:1fr}
+}

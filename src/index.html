@@ -24,11 +24,12 @@
   <h1>Protect your media</h1>
   <p class="intro">Encrypt and decrypt images and videos on your device.</p>
   <section class="card" aria-label="File protection">
-    <div id="editor">
-      <div class="modes" role="group" aria-label="Choose an action">
+      <div id="modes" class="modes" role="group" aria-label="Choose an action">
         <button id="encrypt" aria-pressed="true">{{i:lock}}Encrypt</button>
         <button id="decrypt" aria-pressed="false">{{i:unlock}}Decrypt</button>
+        <button id="galleryMode" aria-pressed="false">{{i:eye}}Gallery</button>
       </div>
+    <div id="editor">
       <form id="form" novalidate autocomplete="off">
         <input type="file" id="picker" multiple accept="image/*,video/*" hidden>
         <input type="file" id="folderPicker" webkitdirectory multiple hidden>
@@ -82,7 +83,7 @@
           </div>
         </div>
         <button id="go" class="primary" type="submit">{{i:lock}}Encrypt file</button>
-        <button id="view" class="outline" type="submit" hidden>{{i:eye}}Open gallery</button>
+        <button id="view" class="primary" type="submit" hidden>{{i:eye}}Open gallery</button>
       </form>
     </div>
     <div id="processing" class="panel" hidden>
@@ -98,6 +99,18 @@
       <button id="lockGallery" class="outline">{{i:lock}}Lock gallery</button>
       <div id="galleryGrid"></div>
     </section>
+    <dialog id="viewer" aria-labelledby="viewerName">
+      <div class="viewerBar">
+        <span id="viewerName" dir="auto"></span>
+        <button id="closeViewer" aria-label="Close preview">{{i:x}}</button>
+      </div>
+      <div id="viewerMedia"></div>
+      <div class="viewerNav">
+        <button id="previousMedia" class="outline">Previous</button>
+        <span id="viewerCount" aria-live="polite"></span>
+        <button id="nextMedia" class="outline">Next</button>
+      </div>
+    </dialog>
     <div id="done" class="panel" hidden>
       <div class="badge">{{i:check}}</div>
       <h2 id="outcome" tabindex="-1"></h2>
@@ -119,7 +132,7 @@
   <p>Select one or more images and videos. Use a unique password of at least 12 characters, or generate one and save it in a password manager. Save the encrypted <b>.pine</b> file. For multiple files, one password protects the whole selection. Download the ZIP containing a separate .pine copy of each file.</p>
   <h3>{{i:unlock}}Decrypt files</h3>
   <p>Choose <b>Decrypt</b>, select a PineLock ZIP or one or more .pine files, then enter their shared password. Group files with different passwords separately. Download the restored media. For multiple files, extract the downloaded ZIP to see them. Only open files from people you trust.</p>
-  <p>To view protected media without downloading a decrypted copy, choose <b>Open gallery</b> after entering the password. Lock the gallery when you’re done.</p>
+  <p>To view protected media, select <b>Gallery</b>, choose encrypted files and enter the password. Lock the gallery when you’re done.</p>
   <h3>{{i:shield}}Keep a backup</h3>
   <p>PineLock cannot recover a lost password. Your original stays on your device. Test decryption before deleting anything. Downloads and backups may sync to cloud storage depending on your device settings.</p>
   <h3>{{i:info}}Privacy and limits</h3>

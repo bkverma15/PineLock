@@ -45,6 +45,7 @@
   function showDestination(note = '') {
     $('destinationLabel').textContent = (destination ? 'Save to: ' + destination.name : 'Save to browser downloads') + note;
     $('clearDestination').hidden = !destination;
+    $('setDestination').lastChild.textContent = destination ? 'Change folder' : 'Set save folder';
   }
 
   async function configureDestination(clear) {
@@ -113,17 +114,78 @@
     $('error').hidden = !message;
   }
   const previews = [];
+  let galleryMode = false, activePreview = 0;
+  const viewer = $('viewer'), viewerMedia = $('viewerMedia');
+
+  function clearViewerMedia() {
+    const video = viewerMedia.querySelector('video');
+    if (video) {
+      video.pause();
+      video.removeAttribute('src');
+      video.load();
+    }
+    viewerMedia.replaceChildren();
+  }
+
+  function showPreview(index) {
+    if (index < 0 || index >= previews.length) return;
+    clearViewerMedia();
+    activePreview = index;
+    const {name, type, src} = previews[index];
+    const video = type.startsWith('video/');
+    const media = document.createElement(video ? 'video' : 'img');
+    if (video) {
+      media.controls = true;
+      media.playsInline = true;
+      media.setAttribute('aria-label', name);
+    } else media.alt = name;
+    media.addEventListener('error', () => {
+      const message = document.createElement('p');
+      message.textContent = 'This browser cannot preview this file format.';
+      media.replaceWith(message);
+    }, {once:true});
+    media.src = src;
+    viewerMedia.append(media);
+    $('viewerName').textContent = name;
+    $('viewerCount').textContent = (index + 1) + ' / ' + previews.length;
+    $('previousMedia').disabled = index === 0;
+    $('nextMedia').disabled = index === previews.length - 1;
+    if (!viewer.open) viewer.showModal();
+  }
+
+  $('closeViewer').onclick = () => viewer.close();
+  viewer.addEventListener('close', clearViewerMedia);
+  $('previousMedia').onclick = () => showPreview(activePreview - 1);
+  $('nextMedia').onclick = () => showPreview(activePreview + 1);
+  viewer.addEventListener('keydown', e => {
+    if (e.target.tagName === 'VIDEO' || !['ArrowLeft','ArrowRight'].includes(e.key)) return;
+    e.preventDefault();
+    showPreview(activePreview + (e.key === 'ArrowLeft' ? -1 : 1));
+  });
+  let touchStart;
+  viewerMedia.addEventListener('touchstart', e => {
+    touchStart = e.target.tagName === 'IMG' && e.touches.length === 1 ? e.touches[0].clientX : null;
+  }, {passive:true});
+  viewerMedia.addEventListener('touchend', e => {
+    if (touchStart == null) return;
+    const distance = e.changedTouches[0].clientX - touchStart;
+    touchStart = null;
+    if (Math.abs(distance) > 65) showPreview(activePreview + (distance < 0 ? 1 : -1));
+  }, {passive:true});
   function clearGallery() {
+    if (viewer.open) viewer.close();
+    clearViewerMedia();
     for (const video of $('galleryGrid').querySelectorAll('video')) {
       video.pause();
       video.removeAttribute('src');
       video.load();
     }
     $('galleryGrid').replaceChildren();
-    for (const preview of previews.splice(0)) URL.revokeObjectURL(preview);
+    for (const preview of previews.splice(0)) URL.revokeObjectURL(preview.src);
   }
   function page(id) {
     for (const name of ['editor','processing','done','gallery']) $(name).hidden = name !== id;
+    $('modes').hidden = id !== 'editor' && id !== 'gallery';
     error();
   }
   function reveal(show) {
@@ -210,14 +272,18 @@
       $('go').disabled = $('generate').disabled = true;
     }
   }
-  function mode(lock) {
-    if (encrypt === lock) return;
+  function mode(lock, gallery = false) {
+    if (encrypt === lock && galleryMode === gallery) return;
     encrypt = lock;
+    galleryMode = gallery;
     reset();
     $('encrypt').setAttribute('aria-pressed', String(lock));
-    $('decrypt').setAttribute('aria-pressed', String(!lock));
+    $('decrypt').setAttribute('aria-pressed', String(!lock && !gallery));
+    $('galleryMode').setAttribute('aria-pressed', String(gallery));
+    $('go').hidden = gallery;
+    $('destination').hidden = gallery || !canChooseDirectory;
     $('generate').hidden = !lock;
-    $('view').hidden = lock;
+    $('view').hidden = !gallery;
     password.placeholder = lock ? 'Enter a password' : 'Enter the original password';
     password.autocomplete = lock ? 'new-password' : 'off';
     // A custom extension filter can make files unselectable in iOS Files.
@@ -276,6 +342,7 @@
   }
   $('encrypt').onclick = () => mode(true);
   $('decrypt').onclick = () => mode(false);
+  $('galleryMode').onclick = () => mode(false, true);
   $('browse').onclick = () => picker.click();
   $('add').onclick = () => picker.click();
   $('clear').onclick = () => { clearFiles(); $('browse').focus(); };
@@ -437,14 +504,14 @@
       signal.throwIfAborted();
       for (const item of items) {
         const figure = document.createElement('figure');
-        const caption = document.createElement('figcaption');
+        const caption = document.createElement('span');
         caption.textContent = item.name;
         const video = item.type.startsWith('video/');
         const media = document.createElement(video ? 'video' : 'img');
         const src = URL.createObjectURL(item.blob);
-        previews.push(src);
+        const index = previews.length;
+        previews.push({name:item.name, type:item.type, src});
         if (video) {
-          media.controls = true;
           media.playsInline = true;
           media.preload = 'metadata';
           media.setAttribute('aria-label', item.name);
@@ -458,7 +525,19 @@
           media.replaceWith(note);
         }, {once:true});
         media.src = src;
-        figure.append(media, caption);
+        const open = document.createElement('button');
+        open.className = 'mediaTile';
+        open.setAttribute('aria-label', 'Open ' + item.name);
+        open.onclick = () => showPreview(index);
+        open.append(media, caption);
+        if (video) {
+          const play = document.createElement('span');
+          play.className = 'playMark';
+          play.textContent = '▶';
+          play.setAttribute('aria-hidden', 'true');
+          open.append(play);
+        }
+        figure.append(open);
         $('galleryGrid').append(figure);
       }
       job = null;
@@ -488,7 +567,7 @@
       repeat.focus();
       return error('Passwords don’t match. Enter the same password twice.');
     }
-    const viewing = e.submitter === $('view') && !encrypt;
+    const viewing = galleryMode;
     if (viewing && (totalSize(files) > memoryLimit || files.length > 50)) {
       return error('Open up to 50 files and 256 MB of media at a time in the gallery.');
     }

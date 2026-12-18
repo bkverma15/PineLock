@@ -6,7 +6,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src blob:; font-src data:; style-src 'unsafe-inline'; worker-src 'self'; manifest-src 'self'; script-src 'sha256-pRBrfoBS02c7yaWC0Bzh3n/19gnOdIP8SNQ3dTL9zB0=' 'sha256-nxJUGTzp4+EC4rkGvGWdug5feSkRNSX/mBIj3d28tSI=' 'sha256-0dlbfr8DtiUL8MfKC1s7GjxZx3YghYUdGldVc7BVqLA=' 'sha256-SQs9qqUrM0upd/2Dc3z1KF7Aqd5lFqm7Q6xppndCQAg=' 'sha256-AS6jyFn1zTa/61SuOosAYvruUI1ucoTg17CvTAXlPug='; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src blob:; font-src data:; style-src 'unsafe-inline'; worker-src 'self'; manifest-src 'self'; script-src 'sha256-pRBrfoBS02c7yaWC0Bzh3n/19gnOdIP8SNQ3dTL9zB0=' 'sha256-nxJUGTzp4+EC4rkGvGWdug5feSkRNSX/mBIj3d28tSI=' 'sha256-0dlbfr8DtiUL8MfKC1s7GjxZx3YghYUdGldVc7BVqLA=' 'sha256-GU2jZ4YvQ7KfDzm9nYRd1u6IQofI7+pUchuHohIhWds=' 'sha256-AS6jyFn1zTa/61SuOosAYvruUI1ucoTg17CvTAXlPug='; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="theme-color" content="#f7f7ef">
 <title>PineLock — Image &amp; video encryption</title>
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzgiIGhlaWdodD0iNDIiIHZpZXdCb3g9IjAgMCAzOCA0MiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiBhcmlhLWhpZGRlbj0idHJ1ZSI+CjxwYXRoIGQ9Ik0xOCAxLjVhMiAyIDAgMCAxIDIgMEMyNSA0LjQgMzAuNCA2LjMgMzUuOCA3LjZjLjguMiAxLjIuOCAxLjIgMS42djkuNkMzNyAyOS43IDI5LjMgMzYuNyAxOSA0MSA4LjcgMzYuNyAxIDI5LjcgMSAxOC44VjkuMmMwLS44LjQtMS40IDEuMi0xLjZDNy42IDYuMyAxMyA0LjQgMTggMS41WiIgZmlsbD0iIzE2NTMzRiIvPgo8cGF0aCBkPSJNMTkgMS4zYzUuMSAyLjkgMTEgNSAxNi44IDYuMy44LjIgMS4yLjggMS4yIDEuNnY5LjZDMzcgMjkuNyAyOS4zIDM2LjcgMTkgNDFaIiBmaWxsPSIjMjg3MjVBIi8+CjxwYXRoIGQ9Im0xOSA3LTcgMTBoM2wtNS41IDdIMTNsLTUgNmg5djVoNHYtNWg5bC01LTZoMy41TDIzIDE3aDNaIiBmaWxsPSIjRjRGOEVDIi8+Cjwvc3ZnPgo=">
@@ -207,6 +207,24 @@ body:has(dialog[open]){overflow:hidden}
 #destination{display:grid;justify-items:start;gap:8px;text-align:left;color:var(--sub);font-size:13px;overflow-wrap:anywhere}
 #destination > div{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
 #clearDestination{color:var(--accent);padding:8px 0}
+.modes button{min-width:0}
+.mediaTile{position:relative;display:block;width:100%;text-align:left;overflow:hidden;border-radius:0}
+.mediaTile > span:not(.playMark){display:block;padding:10px;font-size:13px;overflow-wrap:anywhere}
+.playMark{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);display:grid;place-items:center;width:44px;height:44px;background:#10241fe0;color:white;border-radius:50%}
+#viewer{width:100%;max-width:none;height:100%;height:100dvh;max-height:none;margin:0;border:0;border-radius:0;background:#10241f;color:#f2faf3;padding:16px;overflow:auto}
+#viewer[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:12px}
+.viewerBar,.viewerNav{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.viewerBar span{overflow-wrap:anywhere}
+#closeViewer{flex:none;width:44px;height:44px;background:#ffffff18}
+#viewerMedia{display:grid;place-items:center;min-height:0}
+#viewerMedia img,#viewerMedia video{max-width:100%;max-height:100%;object-fit:contain;min-height:0}
+#viewerMedia img{touch-action:pan-y pinch-zoom}
+#destination{border:1px solid var(--border);border-radius:12px;background:var(--drop);padding:10px 12px;grid-template-columns:1fr auto;align-items:center}
+@media(max-width:420px){
+ .modes button{font-size:13px;gap:4px}
+ .modes .icon{width:15px}
+ #destination{grid-template-columns:1fr}
+}
 </style>
 </head>
 <body>
@@ -228,11 +246,12 @@ PineLock</div>
   <h1>Protect your media</h1>
   <p class="intro">Encrypt and decrypt images and videos on your device.</p>
   <section class="card" aria-label="File protection">
-    <div id="editor">
-      <div class="modes" role="group" aria-label="Choose an action">
+      <div id="modes" class="modes" role="group" aria-label="Choose an action">
         <button id="encrypt" aria-pressed="true"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><rect x="4.5" y="10" width="15" height="11.5" rx="2.5"/><path d="M7.5 10V7a4.5 4.5 0 0 1 9 0v3M12 15v2"/></svg>Encrypt</button>
         <button id="decrypt" aria-pressed="false"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><rect x="4.5" y="10" width="15" height="11.5" rx="2.5"/><path d="M7.5 10V7a4.5 4.5 0 0 1 9-1M12 15v2"/></svg>Decrypt</button>
+        <button id="galleryMode" aria-pressed="false"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M2 12q10-15 20 0Q12 27 2 12Z"/><circle cx="12" cy="12" r="3.1"/></svg>Gallery</button>
       </div>
+    <div id="editor">
       <form id="form" novalidate autocomplete="off">
         <input type="file" id="picker" multiple accept="image/*,video/*" hidden>
         <input type="file" id="folderPicker" webkitdirectory multiple hidden>
@@ -326,7 +345,7 @@ PineLock</div>
           </div>
         </div>
         <button id="go" class="primary" type="submit"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><rect x="4.5" y="10" width="15" height="11.5" rx="2.5"/><path d="M7.5 10V7a4.5 4.5 0 0 1 9 0v3M12 15v2"/></svg>Encrypt file</button>
-        <button id="view" class="outline" type="submit" hidden><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M2 12q10-15 20 0Q12 27 2 12Z"/><circle cx="12" cy="12" r="3.1"/></svg>Open gallery</button>
+        <button id="view" class="primary" type="submit" hidden><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M2 12q10-15 20 0Q12 27 2 12Z"/><circle cx="12" cy="12" r="3.1"/></svg>Open gallery</button>
       </form>
     </div>
     <div id="processing" class="panel" hidden>
@@ -342,6 +361,18 @@ PineLock</div>
       <button id="lockGallery" class="outline"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><rect x="4.5" y="10" width="15" height="11.5" rx="2.5"/><path d="M7.5 10V7a4.5 4.5 0 0 1 9 0v3M12 15v2"/></svg>Lock gallery</button>
       <div id="galleryGrid"></div>
     </section>
+    <dialog id="viewer" aria-labelledby="viewerName">
+      <div class="viewerBar">
+        <span id="viewerName" dir="auto"></span>
+        <button id="closeViewer" aria-label="Close preview"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+      </div>
+      <div id="viewerMedia"></div>
+      <div class="viewerNav">
+        <button id="previousMedia" class="outline">Previous</button>
+        <span id="viewerCount" aria-live="polite"></span>
+        <button id="nextMedia" class="outline">Next</button>
+      </div>
+    </dialog>
     <div id="done" class="panel" hidden>
       <div class="badge"><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="m4 12 5 5 11-11"/></svg></div>
       <h2 id="outcome" tabindex="-1"></h2>
@@ -363,7 +394,7 @@ PineLock</div>
   <p>Select one or more images and videos. Use a unique password of at least 12 characters, or generate one and save it in a password manager. Save the encrypted <b>.pine</b> file. For multiple files, one password protects the whole selection. Download the ZIP containing a separate .pine copy of each file.</p>
   <h3><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><rect x="4.5" y="10" width="15" height="11.5" rx="2.5"/><path d="M7.5 10V7a4.5 4.5 0 0 1 9-1M12 15v2"/></svg>Decrypt files</h3>
   <p>Choose <b>Decrypt</b>, select a PineLock ZIP or one or more .pine files, then enter their shared password. Group files with different passwords separately. Download the restored media. For multiple files, extract the downloaded ZIP to see them. Only open files from people you trust.</p>
-  <p>To view protected media without downloading a decrypted copy, choose <b>Open gallery</b> after entering the password. Lock the gallery when you’re done.</p>
+  <p>To view protected media, select <b>Gallery</b>, choose encrypted files and enter the password. Lock the gallery when you’re done.</p>
   <h3><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><path d="M12 2q3 2 8 3v7q0 6-8 10-8-4-8-10V5q5-1 8-3Z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>Keep a backup</h3>
   <p>PineLock cannot recover a lost password. Your original stays on your device. Test decryption before deleting anything. Downloads and backups may sync to cloud storage depending on your device settings.</p>
   <h3><svg aria-hidden="true" class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5m0-8v-.1"/></svg>Privacy and limits</h3>
@@ -644,6 +675,7 @@ const Batch = (() => {
   function showDestination(note = '') {
     $('destinationLabel').textContent = (destination ? 'Save to: ' + destination.name : 'Save to browser downloads') + note;
     $('clearDestination').hidden = !destination;
+    $('setDestination').lastChild.textContent = destination ? 'Change folder' : 'Set save folder';
   }
 
   async function configureDestination(clear) {
@@ -712,17 +744,78 @@ const Batch = (() => {
     $('error').hidden = !message;
   }
   const previews = [];
+  let galleryMode = false, activePreview = 0;
+  const viewer = $('viewer'), viewerMedia = $('viewerMedia');
+
+  function clearViewerMedia() {
+    const video = viewerMedia.querySelector('video');
+    if (video) {
+      video.pause();
+      video.removeAttribute('src');
+      video.load();
+    }
+    viewerMedia.replaceChildren();
+  }
+
+  function showPreview(index) {
+    if (index < 0 || index >= previews.length) return;
+    clearViewerMedia();
+    activePreview = index;
+    const {name, type, src} = previews[index];
+    const video = type.startsWith('video/');
+    const media = document.createElement(video ? 'video' : 'img');
+    if (video) {
+      media.controls = true;
+      media.playsInline = true;
+      media.setAttribute('aria-label', name);
+    } else media.alt = name;
+    media.addEventListener('error', () => {
+      const message = document.createElement('p');
+      message.textContent = 'This browser cannot preview this file format.';
+      media.replaceWith(message);
+    }, {once:true});
+    media.src = src;
+    viewerMedia.append(media);
+    $('viewerName').textContent = name;
+    $('viewerCount').textContent = (index + 1) + ' / ' + previews.length;
+    $('previousMedia').disabled = index === 0;
+    $('nextMedia').disabled = index === previews.length - 1;
+    if (!viewer.open) viewer.showModal();
+  }
+
+  $('closeViewer').onclick = () => viewer.close();
+  viewer.addEventListener('close', clearViewerMedia);
+  $('previousMedia').onclick = () => showPreview(activePreview - 1);
+  $('nextMedia').onclick = () => showPreview(activePreview + 1);
+  viewer.addEventListener('keydown', e => {
+    if (e.target.tagName === 'VIDEO' || !['ArrowLeft','ArrowRight'].includes(e.key)) return;
+    e.preventDefault();
+    showPreview(activePreview + (e.key === 'ArrowLeft' ? -1 : 1));
+  });
+  let touchStart;
+  viewerMedia.addEventListener('touchstart', e => {
+    touchStart = e.target.tagName === 'IMG' && e.touches.length === 1 ? e.touches[0].clientX : null;
+  }, {passive:true});
+  viewerMedia.addEventListener('touchend', e => {
+    if (touchStart == null) return;
+    const distance = e.changedTouches[0].clientX - touchStart;
+    touchStart = null;
+    if (Math.abs(distance) > 65) showPreview(activePreview + (distance < 0 ? 1 : -1));
+  }, {passive:true});
   function clearGallery() {
+    if (viewer.open) viewer.close();
+    clearViewerMedia();
     for (const video of $('galleryGrid').querySelectorAll('video')) {
       video.pause();
       video.removeAttribute('src');
       video.load();
     }
     $('galleryGrid').replaceChildren();
-    for (const preview of previews.splice(0)) URL.revokeObjectURL(preview);
+    for (const preview of previews.splice(0)) URL.revokeObjectURL(preview.src);
   }
   function page(id) {
     for (const name of ['editor','processing','done','gallery']) $(name).hidden = name !== id;
+    $('modes').hidden = id !== 'editor' && id !== 'gallery';
     error();
   }
   function reveal(show) {
@@ -809,14 +902,18 @@ const Batch = (() => {
       $('go').disabled = $('generate').disabled = true;
     }
   }
-  function mode(lock) {
-    if (encrypt === lock) return;
+  function mode(lock, gallery = false) {
+    if (encrypt === lock && galleryMode === gallery) return;
     encrypt = lock;
+    galleryMode = gallery;
     reset();
     $('encrypt').setAttribute('aria-pressed', String(lock));
-    $('decrypt').setAttribute('aria-pressed', String(!lock));
+    $('decrypt').setAttribute('aria-pressed', String(!lock && !gallery));
+    $('galleryMode').setAttribute('aria-pressed', String(gallery));
+    $('go').hidden = gallery;
+    $('destination').hidden = gallery || !canChooseDirectory;
     $('generate').hidden = !lock;
-    $('view').hidden = lock;
+    $('view').hidden = !gallery;
     password.placeholder = lock ? 'Enter a password' : 'Enter the original password';
     password.autocomplete = lock ? 'new-password' : 'off';
     // A custom extension filter can make files unselectable in iOS Files.
@@ -875,6 +972,7 @@ const Batch = (() => {
   }
   $('encrypt').onclick = () => mode(true);
   $('decrypt').onclick = () => mode(false);
+  $('galleryMode').onclick = () => mode(false, true);
   $('browse').onclick = () => picker.click();
   $('add').onclick = () => picker.click();
   $('clear').onclick = () => { clearFiles(); $('browse').focus(); };
@@ -1036,14 +1134,14 @@ const Batch = (() => {
       signal.throwIfAborted();
       for (const item of items) {
         const figure = document.createElement('figure');
-        const caption = document.createElement('figcaption');
+        const caption = document.createElement('span');
         caption.textContent = item.name;
         const video = item.type.startsWith('video/');
         const media = document.createElement(video ? 'video' : 'img');
         const src = URL.createObjectURL(item.blob);
-        previews.push(src);
+        const index = previews.length;
+        previews.push({name:item.name, type:item.type, src});
         if (video) {
-          media.controls = true;
           media.playsInline = true;
           media.preload = 'metadata';
           media.setAttribute('aria-label', item.name);
@@ -1057,7 +1155,19 @@ const Batch = (() => {
           media.replaceWith(note);
         }, {once:true});
         media.src = src;
-        figure.append(media, caption);
+        const open = document.createElement('button');
+        open.className = 'mediaTile';
+        open.setAttribute('aria-label', 'Open ' + item.name);
+        open.onclick = () => showPreview(index);
+        open.append(media, caption);
+        if (video) {
+          const play = document.createElement('span');
+          play.className = 'playMark';
+          play.textContent = '▶';
+          play.setAttribute('aria-hidden', 'true');
+          open.append(play);
+        }
+        figure.append(open);
         $('galleryGrid').append(figure);
       }
       job = null;
@@ -1087,7 +1197,7 @@ const Batch = (() => {
       repeat.focus();
       return error('Passwords don’t match. Enter the same password twice.');
     }
-    const viewing = e.submitter === $('view') && !encrypt;
+    const viewing = galleryMode;
     if (viewing && (totalSize(files) > memoryLimit || files.length > 50)) {
       return error('Open up to 50 files and 256 MB of media at a time in the gallery.');
     }
